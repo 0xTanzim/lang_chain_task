@@ -1,6 +1,6 @@
 import { awaitAllCallbacks } from "@langchain/core/callbacks/promises";
 import { HumanMessage } from '@langchain/core/messages';
-import { superAgentX } from './tools/sub';
+import { superAgentX } from './graph';
 
 async function runAgent(query: string) {
   console.log(`\n🚀 Query: "${query}"`);
