@@ -1,8 +1,8 @@
-import { Annotation } from "@langchain/langgraph";
+import { Annotation, messagesStateReducer } from "@langchain/langgraph";
 
 export const RootState = Annotation.Root({
   messages: Annotation<any[]>({
-    reducer: (a, b) => a.concat(b),
+    reducer: messagesStateReducer,
     default: () => [],
   }),
   userInput: Annotation<string>({
@@ -14,6 +14,10 @@ export const RootState = Annotation.Root({
     default: () => "general",
   }),
   finalResult: Annotation<string>({
+    value: (_left, right) => right,
+    default: () => "",
+  }),
+  summary: Annotation<string>({
     value: (_left, right) => right,
     default: () => "",
   }),

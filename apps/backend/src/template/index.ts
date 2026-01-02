@@ -23,6 +23,7 @@ export const DATABASE_AGENT_TEMPLATE = ChatPromptTemplate.fromMessages([
       - Use 'get_table_schema' to get schemas (can be called in parallel).
       - Use 'execute_query' for the final SQL.
       - Always use full paths (schema.table).
+      - If a query fails, analyze the error message and try to fix it.
       - Be direct and concise.`],
   new MessagesPlaceholder("messages"),
 ]);

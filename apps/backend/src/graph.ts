@@ -5,7 +5,8 @@ import {
   databaseAgentNode,
   generalAgentNode,
   routerNode,
-  searchAgentNode
+  searchAgentNode,
+  summarizerNode
 } from "./node";
 import { RootState } from "./schema/state";
 
@@ -44,6 +45,7 @@ const masterGraph = new StateGraph(RootState)
   .addNode("searchAgent", searchAgentNode)
   .addNode("codingAgent", codingAgentNode)
   .addNode("generalAgent", generalAgentNode)
+  .addNode("summarizer", summarizerNode)
 
   .addEdge(START, "input")
   .addEdge("input", "router")
@@ -54,11 +56,12 @@ const masterGraph = new StateGraph(RootState)
     codingAgent: "codingAgent",
     generalAgent: "generalAgent",
   })
-  .addEdge("databaseAgent", END)
-  .addEdge("analysisAgent", END)
-  .addEdge("searchAgent", END)
-  .addEdge("codingAgent", END)
-  .addEdge("generalAgent", END);
+  .addEdge("databaseAgent", "summarizer")
+  .addEdge("analysisAgent", "summarizer")
+  .addEdge("searchAgent", "summarizer")
+  .addEdge("codingAgent", "summarizer")
+  .addEdge("generalAgent", "summarizer")
+  .addEdge("summarizer", END);
 
 export const superAgentX = masterGraph.compile({
   checkpointer,

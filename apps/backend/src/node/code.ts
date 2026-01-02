@@ -1,4 +1,4 @@
-import { AIMessage } from '@langchain/core/messages';
+import { AIMessage, SystemMessage } from '@langchain/core/messages';
 import { Annotation, END, LangGraphRunnableConfig, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
 import { ToolNode } from '@langchain/langgraph/prebuilt';
 import { llm_model } from '../model';
@@ -42,8 +42,14 @@ const codingAgentSubgraph = createCodingAgentSubgraph();
 
 export const codingAgentNode = async (state: typeof RootState.State, config: LangGraphRunnableConfig) => {
   config.writer?.("💻 Starting Coding Agent Subgraph...");
+
+  let messages = state.messages;
+  if (state.summary) {
+    messages = [new SystemMessage(`Summary of previous conversation: ${state.summary}`), ...messages];
+  }
+
   const agentState = {
-    messages: state.messages,
+    messages: messages,
   };
   const result = await codingAgentSubgraph.invoke(agentState, config);
   return {

@@ -1,4 +1,4 @@
-import { AIMessage } from '@langchain/core/messages';
+import { AIMessage, SystemMessage } from '@langchain/core/messages';
 import { Annotation, END, LangGraphRunnableConfig, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
 import { ToolNode } from '@langchain/langgraph/prebuilt';
 import { llm_model } from '../model';
@@ -8,6 +8,10 @@ import { executeQuery, getTableSchema, searchTables } from '../tools/database';
 
 const DBAgentState = Annotation.Root({
   ...MessagesAnnotation.spec,
+  retryCount: Annotation<number>({
+    reducer: (x, y) => x + y,
+    default: () => 0,
+  }),
 });
 
 export const createDatabaseAgentSubgraph = () => {
@@ -26,15 +30,28 @@ export const createDatabaseAgentSubgraph = () => {
 
   const dbShouldContinue = (state: typeof DBAgentState.State) => {
     const lastMessage = state.messages[state.messages.length - 1] as AIMessage;
-    return lastMessage.tool_calls?.length ? "tools" : "done";
+
+    if (lastMessage.tool_calls?.length) {
+      if (state.retryCount >= 3) {
+        return "done";
+      }
+      return "tools";
+    }
+    return "done";
+  };
+
+  const incrementRetry = async (state: typeof DBAgentState.State) => {
+    return { retryCount: 1 };
   };
 
   return new StateGraph(DBAgentState)
     .addNode("model", dbCallModel)
     .addNode("tools", dbToolNode)
+    .addNode("incrementRetry", incrementRetry)
     .addEdge(START, "model")
     .addConditionalEdges("model", dbShouldContinue, { tools: "tools", done: END })
-    .addEdge("tools", "model")
+    .addEdge("tools", "incrementRetry")
+    .addEdge("incrementRetry", "model")
     .compile();
 };
 
@@ -42,8 +59,14 @@ const databaseAgentSubgraph = createDatabaseAgentSubgraph();
 
 export const databaseAgentNode = async (state: typeof RootState.State, config: LangGraphRunnableConfig) => {
   config.writer?.("🗄️ Starting Database Agent Subgraph...");
+
+  let messages = state.messages;
+  if (state.summary) {
+    messages = [new SystemMessage(`Summary of previous conversation: ${state.summary}`), ...messages];
+  }
+
   const agentState = {
-    messages: state.messages,
+    messages: messages,
   };
   const result = await databaseAgentSubgraph.invoke(agentState, config);
   return {

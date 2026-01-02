@@ -1,19 +1,19 @@
 import { HumanMessage } from "@langchain/core/messages";
-import { Context } from "hono";
 import { stream } from "hono/streaming";
+import { v4 as uuidv4 } from "uuid";
 import { superAgentX } from "../graph";
 import { logger } from "../utils/logger";
 
 export class ChatController {
-  static async handleChat(c: Context) {
-    const { query, thread_id: requestedThreadId } = await c.req.json();
+  static async handleChat(c: any) {
+    const { query, thread_id: requestedThreadId } = c.req.valid("json");
 
     if (!query) {
       logger.warn("Chat request received without query");
       return c.json({ error: "Query is required" }, 400);
     }
 
-    const thread_id = requestedThreadId || `session-${Date.now()}`;
+    const thread_id = requestedThreadId || uuidv4();
     logger.info({ thread_id, query }, "Processing chat request");
 
     // Set headers for SSE
