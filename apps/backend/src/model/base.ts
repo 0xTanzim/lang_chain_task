@@ -19,7 +19,6 @@ type ModelName = (typeof models)[number];
 export const llm_model = (modelName?: ModelName, options?: { maxTokens?: number }) => {
   return new ChatOpenAI({
     model: modelName || 'openai/gpt-4o-mini',
-    verbose: true,
     temperature: 0,
     maxTokens: options?.maxTokens || 1000,
     configuration: {
