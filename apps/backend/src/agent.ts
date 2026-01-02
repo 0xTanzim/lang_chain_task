@@ -1,48 +1,53 @@
-import { HumanMessage } from 'langchain';
-import { sqlAgent } from './tools/database';
+import { awaitAllCallbacks } from "@langchain/core/callbacks/promises";
+import { HumanMessage } from '@langchain/core/messages';
+import { superAgentX } from './tools/sub';
 
 async function runAgent(query: string) {
   console.log(`\n🚀 Query: "${query}"`);
   console.log("--------------------------------------------------");
 
-  const result = await sqlAgent.stream({
-    messages: [
-      new HumanMessage(query)
-    ]
-  }, {
-    streamMode: ["updates", 'custom', 'messages']
-  });
+  try {
+    const result = await superAgentX.stream({
+      messages: [
+        new HumanMessage(query)
+      ],
 
-  let finalAnswer = "";
+    }, {
+      streamMode: ["updates", 'custom', 'messages'],
+      configurable: {
+        thread_id: 'agent-cli-session',
+      }
+    });
 
-  for await (const [mode, chunk] of result) {
-    if (mode === 'custom') {
-      // Custom writer output (thoughts/progress)
-      process.stdout.write(`\n[Thought] ${chunk}\n`);
-    } else if (mode === 'messages') {
-      const msg = chunk[0];
-      // Only stream AI message content
-      if (msg.getType() === 'ai' && msg.content) {
-        const content = typeof msg.content === 'string'
-          ? msg.content
-          : JSON.stringify(msg.content);
+    let finalAnswer = "";
 
-        // If it's a tool call, we don't want to print the raw JSON to the user
-        if (!msg.additional_kwargs?.tool_calls) {
-          process.stdout.write(content);
-          finalAnswer += content;
+    for await (const [mode, chunk] of result) {
+      if (mode === 'custom') {
+        process.stdout.write(`\n[Thought] ${chunk}\n`);
+      } else if (mode === 'updates') {
+        const update = chunk as any;
+        const nodeName = Object.keys(update)[0];
+        if (update[nodeName] && update[nodeName].finalResult) {
+          finalAnswer = update[nodeName].finalResult;
         }
+      } else if (mode === 'messages') {
+        const [msg, metadata] = chunk;
       }
     }
-  }
 
-  console.log("\n\n==================================================");
-  console.log("✅ FINAL ANSWER");
-  console.log("==================================================");
-  console.log(finalAnswer.trim() || "The agent completed its task but didn't provide a summary. Please check the logs above.");
-  console.log("==================================================\n");
+    console.log("\n\n==================================================");
+    console.log("✅ FINAL ANSWER");
+    console.log("==================================================");
+    console.log(finalAnswer.trim() || "The agent completed its task but didn't provide a summary. Please check the logs above.");
+    console.log("==================================================\n");
+  } catch (error) {
+    console.error("\n❌ Error running agent:", error);
+  } finally {
+    await awaitAllCallbacks();
+    process.exit(0);
+  }
 }
 
 // Example usage
-const query = process.argv[2] || "Top 10 students by enrollment";
+const query = process.argv[2] || "What is machine learning";
 await runAgent(query);

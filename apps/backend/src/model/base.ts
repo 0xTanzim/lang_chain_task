@@ -1,5 +1,5 @@
-import 'dotenv/config';
 import { ChatOpenAI } from '@langchain/openai';
+import 'dotenv/config';
 
 const apiKey = process.env.OPENROUTER_API_KEY;
 
@@ -16,12 +16,12 @@ const models = [
 
 type ModelName = (typeof models)[number];
 
-export const llm_model = (modelName?: ModelName) => {
+export const llm_model = (modelName?: ModelName, options?: { maxTokens?: number }) => {
   return new ChatOpenAI({
     model: modelName || 'openai/gpt-4o-mini',
     verbose: true,
     temperature: 0,
-    maxTokens: 1000,
+    maxTokens: options?.maxTokens || 1000,
     configuration: {
       apiKey: apiKey,
       baseURL: 'https://openrouter.ai/api/v1',
