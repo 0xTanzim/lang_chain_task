@@ -2,9 +2,21 @@ import { awaitAllCallbacks } from "@langchain/core/callbacks/promises";
 import { HumanMessage } from '@langchain/core/messages';
 import { superAgentX } from './graph';
 
+
+  const drawableGraph = await superAgentX.getGraphAsync();
+  console.log("Drawable Graph:", drawableGraph.drawMermaid());
+
+
+
 async function runAgent(query: string) {
   console.log(`\n🚀 Query: "${query}"`);
   console.log("--------------------------------------------------");
+
+  const drawableGraph = await superAgentX.getGraphAsync();
+  console.log("Drawable Graph:", drawableGraph);
+  const subGraph = await superAgentX.getSubgraphsAsync();
+  console.log("\n \nSubgraph:", subGraph);
+
 
   try {
     const result = await superAgentX.stream({
@@ -50,4 +62,4 @@ async function runAgent(query: string) {
 
 // Example usage
 const query = process.argv[2] || "What is machine learning";
-await runAgent(query);
+// await runAgent(query);

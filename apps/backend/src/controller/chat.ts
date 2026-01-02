@@ -62,9 +62,16 @@ export class ChatController {
           }
         }
       } catch (error: any) {
-        logger.error({ error: error.message, thread_id }, "Error in chat stream");
+        // Log the full error for debugging
+        logger.error({
+          error: error.message,
+          stack: error.stack,
+          cause: error.cause,
+          thread_id
+        }, "Error in chat stream");
+
         await stream.write(
-          `data: ${JSON.stringify({ type: "error", content: error.message })}\n\n`
+          `data: ${JSON.stringify({ type: "error", content: error.message || "An unexpected error occurred" })}\n\n`
         );
       }
     });

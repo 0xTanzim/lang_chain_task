@@ -4,6 +4,7 @@ import {
   codingAgentNode,
   databaseAgentNode,
   generalAgentNode,
+  ragAgentNode,
   routerNode,
   searchAgentNode,
   summarizerNode
@@ -30,6 +31,7 @@ function routeToAgent(state: typeof RootState.State) {
     case "analysis": return "analysisAgent";
     case "search": return "searchAgent";
     case "coding": return "codingAgent";
+    case "rag": return "ragAgent";
     case "general":
     default: return "generalAgent";
   }
@@ -44,6 +46,7 @@ const masterGraph = new StateGraph(RootState)
   .addNode("analysisAgent", analysisAgentNode)
   .addNode("searchAgent", searchAgentNode)
   .addNode("codingAgent", codingAgentNode)
+  .addNode("ragAgent", ragAgentNode)
   .addNode("generalAgent", generalAgentNode)
   .addNode("summarizer", summarizerNode)
 
@@ -54,12 +57,14 @@ const masterGraph = new StateGraph(RootState)
     analysisAgent: "analysisAgent",
     searchAgent: "searchAgent",
     codingAgent: "codingAgent",
+    ragAgent: "ragAgent",
     generalAgent: "generalAgent",
   })
   .addEdge("databaseAgent", "summarizer")
   .addEdge("analysisAgent", "summarizer")
   .addEdge("searchAgent", "summarizer")
   .addEdge("codingAgent", "summarizer")
+  .addEdge("ragAgent", "summarizer")
   .addEdge("generalAgent", "summarizer")
   .addEdge("summarizer", END);
 

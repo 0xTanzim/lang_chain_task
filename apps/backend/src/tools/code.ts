@@ -54,3 +54,18 @@ export const debugCode = tool(
     schema: z.object({ code: z.string(), error: z.string().optional() }),
   }
 );
+
+export const generateCode = tool(
+  async ({ prompt, language }, config: ToolRuntime) => {
+    config.writer?.(`✨ Generating ${language || "code"}...`);
+    return `Code generation requested for: ${prompt} in ${language || "any"}. (The agent will provide the actual code block in the final response).`;
+  },
+  {
+    name: "generate_code",
+    description: "Generate code snippets without executing them. Use this for simple code requests or when execution is not required.",
+    schema: z.object({
+      prompt: z.string().describe("Description of the code to generate"),
+      language: z.string().optional().describe("Programming language")
+    }),
+  }
+);

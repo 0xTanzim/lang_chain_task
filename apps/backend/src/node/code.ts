@@ -2,16 +2,17 @@ import { AIMessage, SystemMessage } from '@langchain/core/messages';
 import { Annotation, END, LangGraphRunnableConfig, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
 import { ToolNode } from '@langchain/langgraph/prebuilt';
 import { llm_model } from '../model';
+import { CodingResponseSchema } from '../schema/output';
 import { RootState } from '../schema/state';
 import { CODING_AGENT_TEMPLATE } from '../template';
-import { debugCode, runCode } from '../tools/code';
+import { debugCode, generateCode, runCode } from '../tools/code';
 
 const CodingAgentState = Annotation.Root({
   ...MessagesAnnotation.spec,
 });
 
 export const createCodingAgentSubgraph = () => {
-  const codingTools = [runCode, debugCode];
+  const codingTools = [runCode, debugCode, generateCode];
   const codingToolNode = new ToolNode(codingTools);
 
   const codingCallModel = async (state: typeof CodingAgentState.State, config: LangGraphRunnableConfig) => {
@@ -24,17 +25,48 @@ export const createCodingAgentSubgraph = () => {
     return { messages: [response] };
   };
 
+  const codingFinalize = async (state: typeof CodingAgentState.State, config: LangGraphRunnableConfig) => {
+    config.writer?.("📝 [Coding] Formatting final response...");
+    try {
+      const model = llm_model('anthropic/claude-3.5-haiku').withStructuredOutput(CodingResponseSchema);
+
+      const finalMessages = [
+        ...state.messages,
+        new SystemMessage("Based on the code generation/execution results and the conversation history, provide the final response in the required structured format.")
+      ];
+
+      const response = await model.invoke(finalMessages, config);
+      return { messages: [new AIMessage({ content: JSON.stringify(response) })] };
+    } catch (error: any) {
+      console.error("Error in codingFinalize:", error);
+      const lastMessage = state.messages[state.messages.length - 1];
+      return {
+        messages: [new AIMessage({
+          content: JSON.stringify({
+            explanation: lastMessage.content.toString(),
+            code: "",
+            language: "unknown",
+            verification: "Not verified"
+          })
+        })]
+      };
+    }
+  };
+
   const codingShouldContinue = (state: typeof CodingAgentState.State) => {
     const lastMessage = state.messages[state.messages.length - 1] as AIMessage;
-    return lastMessage.tool_calls?.length ? "tools" : "done";
+    if (lastMessage.tool_calls?.length) return "tools";
+    return "finalize";
   };
 
   return new StateGraph(CodingAgentState)
     .addNode("model", codingCallModel)
     .addNode("tools", codingToolNode)
+    .addNode("finalize", codingFinalize)
     .addEdge(START, "model")
-    .addConditionalEdges("model", codingShouldContinue, { tools: "tools", done: END })
+    .addConditionalEdges("model", codingShouldContinue, { tools: "tools", finalize: "finalize" })
     .addEdge("tools", "model")
+    .addEdge("finalize", END)
     .compile();
 };
 

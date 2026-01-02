@@ -7,7 +7,10 @@
     "dev": "turbo dev",
     "lint": "turbo lint",
     "check-types": "turbo check-types",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\""
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "db:sync": "pnpm --filter backend run sync-db",
+    "db:ingest": "pnpm --filter backend run ingest"
+
   },
   "packageManager": "pnpm@10.20.0",
   "devDependencies": {
