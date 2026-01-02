@@ -1,0 +1,12 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "echo 'Frontend dev script not implemented'",
+    "build": "echo 'Frontend build script not implemented'",
+    "check-types": "echo 'No check-types script for frontend'",
+    "lint": "echo 'No lint script for frontend'"
+  }
+}

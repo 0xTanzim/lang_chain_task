@@ -10,6 +10,7 @@
       "name": "Debug Current File (tsx)",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["tsx", "--inspect-brk", "${file}"],
+      "cwd": "${fileDirname}",
       "skipFiles": ["<node_internals>/**"],
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen"
@@ -19,7 +20,18 @@
       "request": "launch",
       "name": "Debug agent.ts (tsx)",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["tsx", "--inspect-brk", "${workspaceFolder}/src/agent.ts"],
+      "runtimeArgs": ["tsx", "--inspect-brk", "${workspaceFolder}/apps/backend/src/agent.ts"],
+      "skipFiles": ["<node_internals>/**"],
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug Backend (agent.ts)",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["tsx", "--inspect-brk", "${workspaceFolder}/apps/backend/src/agent.ts"],
+      "cwd": "${workspaceFolder}/apps/backend",
       "skipFiles": ["<node_internals>/**"],
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen"

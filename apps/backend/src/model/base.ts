@@ -1,6 +1,5 @@
-// src/model.ts
-import { ChatOpenAI } from '@langchain/openai';
 import 'dotenv/config';
+import { ChatOpenAI } from '@langchain/openai';
 
 const apiKey = process.env.OPENROUTER_API_KEY;
 
