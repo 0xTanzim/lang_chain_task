@@ -16,7 +16,7 @@ const models = [
 
 type ModelName = (typeof models)[number];
 
-export const model = (modelName?: ModelName) => {
+export const llm_model = (modelName?: ModelName) => {
   return new ChatOpenAI({
     model: modelName || 'openai/gpt-4o-mini',
     verbose: true,
